@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1280px; height: 720px;
+    font-family: 'Inter', Arial, sans-serif;
+    background: radial-gradient(circle at 25% 30%, #0f2b4a 0%, #050b16 60%, #020409 100%);
+    overflow: hidden;
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(60,180,255,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(60,180,255,0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+  .node { position: absolute; border-radius: 50%; background: #35c7ff; box-shadow: 0 0 24px 6px rgba(53,199,255,0.9); }
+  svg.lines { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  .content {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 70px 80px;
+  }
+  .kicker {
+    color: #35c7ff;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 6px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .headline {
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 86px;
+    line-height: 1.02;
+    letter-spacing: -1px;
+    text-shadow: 0 4px 30px rgba(0,0,0,0.6);
+    max-width: 920px;
+  }
+  .headline .accent { color: #35c7ff; }
+  .brand {
+    position: absolute;
+    bottom: 40px; left: 80px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .brand-mark {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #35c7ff, #1f6fd6);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: #04101f; font-size: 22px;
+  }
+  .brand-name {
+    color: #ffffff; font-weight: 700; font-size: 24px; letter-spacing: 2px;
+  }
+  .corner-tag {
+    position: absolute; top: 40px; right: 60px;
+    background: rgba(53,199,255,0.12);
+    border: 1px solid rgba(53,199,255,0.5);
+    color: #9fe6ff;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 3px;
+    padding: 10px 20px;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <svg class="lines">
+    <line x1="980" y1="140" x2="1120" y2="260" stroke="#2a8fd0" stroke-width="2" opacity="0.6"/>
+    <line x1="1120" y1="260" x2="1040" y2="400" stroke="#2a8fd0" stroke-width="2" opacity="0.6"/>
+    <line x1="1040" y1="400" x2="1180" y2="500" stroke="#2a8fd0" stroke-width="2" opacity="0.6"/>
+    <line x1="980" y1="140" x2="1040" y2="400" stroke="#2a8fd0" stroke-width="2" opacity="0.4"/>
+    <line x1="1120" y1="260" x2="1180" y2="500" stroke="#2a8fd0" stroke-width="2" opacity="0.4"/>
+    <line x1="900" y1="560" x2="1040" y2="400" stroke="#2a8fd0" stroke-width="2" opacity="0.5"/>
+    <line x1="900" y1="560" x2="1180" y2="500" stroke="#2a8fd0" stroke-width="2" opacity="0.4"/>
+  </svg>
+
+  <div class="node" style="width:16px;height:16px;top:132px;left:972px;"></div>
+  <div class="node" style="width:22px;height:22px;top:249px;left:1109px;"></div>
+  <div class="node" style="width:14px;height:14px;top:394px;left:1034px;"></div>
+  <div class="node" style="width:18px;height:18px;top:492px;left:1172px;"></div>
+  <div class="node" style="width:12px;height:12px;top:554px;left:894px;"></div>
+
+  <div class="corner-tag">EXPLAINER · 90 SEC</div>
+
+  <div class="content">
+    <div class="kicker">TECH INSIDE</div>
+    <div class="headline">AI AGENTS<br><span class="accent">EXPLAINED</span></div>
+  </div>
+
+  <div class="brand">
+    <div class="brand-mark">TI</div>
+    <div class="brand-name">TECH INSIDE</div>
+  </div>
+</body>
+</html>

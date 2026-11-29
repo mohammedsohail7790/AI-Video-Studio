@@ -1,0 +1,62 @@
+1
+00:00:00,500 --> 00:00:04,200
+What if your business could do more
+than simply respond to instructions?
+
+2
+00:00:04,300 --> 00:00:08,800
+What if AI could actually plan,
+coordinate, and complete tasks?
+
+3
+00:00:10,200 --> 00:00:14,800
+AI agents are systems designed to
+pursue specific goals by interpreting
+
+4
+00:00:14,900 --> 00:00:19,500
+information, deciding what actions
+to take, and using available tools
+
+5
+00:00:19,600 --> 00:00:21,800
+to complete tasks.
+
+6
+00:00:28,200 --> 00:00:33,000
+An agent can understand a request,
+retrieve information, interact with
+
+7
+00:00:33,100 --> 00:00:37,900
+connected applications, and execute
+a workflow according to its permissions.
+
+8
+00:00:48,200 --> 00:00:53,200
+From customer support to sales
+operations and reporting,
+
+9
+00:00:53,300 --> 00:00:58,800
+AI agents can help businesses reduce
+repetitive work and improve productivity.
+
+10
+00:01:08,200 --> 00:01:13,300
+But intelligent automation also
+requires oversight, security,
+
+11
+00:01:13,400 --> 00:01:17,800
+and reliable human approval
+for important decisions.
+
+12
+00:01:20,200 --> 00:01:24,500
+The future of work is evolving.
+
+13
+00:01:24,600 --> 00:01:29,500
+And understanding AI today means
+being ready for tomorrow.
