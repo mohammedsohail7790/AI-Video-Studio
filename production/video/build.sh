@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
 # Rebuilds the TECH INSIDE "AI Agents Explained" video from scratch.
-# Requires: ffmpeg (built with --enable-libflite), node + playwright (chromium).
+# Requires: ffmpeg, node + playwright (chromium), python3 + piper-tts (`pip install piper-tts`).
+# Voice model: Piper "en_US-amy-medium" (free, offline neural TTS, female voice).
+#   Download once into production/video/voices/ from:
+#   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx(.json)
 # Run from the repository root.
 set -euo pipefail
 
 VIDEO_DIR="production/video"
 OUT_DIR="$VIDEO_DIR/final"
+VOICE_DIR="$VIDEO_DIR/voices"
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 FPS=30
-VO_VOICE=slt   # flite voice: cmu_us_slt (female)
+VO_SAMPLE_RATE=22050   # Piper's native output rate for this voice
 
 mkdir -p "$OUT_DIR" "$WORK_DIR/vo" "$WORK_DIR/frames"
+
+if [ ! -f "$VOICE_DIR/en_US-amy-medium.onnx" ]; then
+  echo "Missing voice model: $VOICE_DIR/en_US-amy-medium.onnx (see header comment for download URL)" >&2
+  exit 1
+fi
 
 # ---- 1. Voiceover lines (must match the "text" field of each scene in render.html's TIMELINE) ----
 lines=(
@@ -26,8 +35,8 @@ lines=(
 
 for i in "${!lines[@]}"; do
   n=$((i+1))
-  ffmpeg -y -loglevel error -f lavfi -i "flite=text='${lines[$i]}':voice=$VO_VOICE" \
-    -ar 24000 -ac 1 "$WORK_DIR/vo/scene${n}.wav"
+  echo "${lines[$i]}" | python3 -m piper -m "$VOICE_DIR/en_US-amy-medium.onnx" -c "$VOICE_DIR/en_US-amy-medium.onnx.json" \
+    -f "$WORK_DIR/vo/scene${n}.wav" --length-scale 1.08 --sentence-silence 0.2
 done
 
 # ---- 2. Pad each scene's VO with lead-in/trail silence, concat into master VO track ----
@@ -38,14 +47,14 @@ trail=(0.8 0.6 0.6 0.6 0.7 1.8)
 : > "$WORK_DIR/vo/concat_list.txt"
 for i in 1 2 3 4 5 6; do
   idx=$((i-1))
-  ffmpeg -y -loglevel error -f lavfi -i "anullsrc=r=24000:cl=mono" -t "${lead[$idx]}" "$WORK_DIR/vo/lead${i}.wav"
-  ffmpeg -y -loglevel error -f lavfi -i "anullsrc=r=24000:cl=mono" -t "${trail[$idx]}" "$WORK_DIR/vo/trail${i}.wav"
+  ffmpeg -y -loglevel error -f lavfi -i "anullsrc=r=$VO_SAMPLE_RATE:cl=mono" -t "${lead[$idx]}" "$WORK_DIR/vo/lead${i}.wav"
+  ffmpeg -y -loglevel error -f lavfi -i "anullsrc=r=$VO_SAMPLE_RATE:cl=mono" -t "${trail[$idx]}" "$WORK_DIR/vo/trail${i}.wav"
   echo "file 'lead${i}.wav'"  >> "$WORK_DIR/vo/concat_list.txt"
   echo "file 'scene${i}.wav'" >> "$WORK_DIR/vo/concat_list.txt"
   echo "file 'trail${i}.wav'" >> "$WORK_DIR/vo/concat_list.txt"
 done
 
-ffmpeg -y -loglevel error -f concat -safe 0 -i "$WORK_DIR/vo/concat_list.txt" -ar 24000 -ac 1 "$WORK_DIR/vo_master.wav"
+ffmpeg -y -loglevel error -f concat -safe 0 -i "$WORK_DIR/vo/concat_list.txt" -ar "$VO_SAMPLE_RATE" -ac 1 "$WORK_DIR/vo_master.wav"
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$WORK_DIR/vo_master.wav")
 echo "Total duration: ${DUR}s"
 
