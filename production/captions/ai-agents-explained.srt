@@ -1,62 +1,47 @@
 1
-00:00:00,500 --> 00:00:04,200
-What if your business could do more
-than simply respond to instructions?
+00:00:00,500 --> 00:00:04,772
+What if your business could do more than simply respond to instructions?
 
 2
-00:00:04,300 --> 00:00:08,800
-What if AI could actually plan,
-coordinate, and complete tasks?
+00:00:04,772 --> 00:00:08,510
+What if AI could actually plan, coordinate, and complete tasks?
 
 3
-00:00:10,200 --> 00:00:14,800
-AI agents are systems designed to
-pursue specific goals by interpreting
+00:00:09,710 --> 00:00:14,959
+AI agents are systems designed to pursue specific goals by interpreting information,
 
 4
-00:00:14,900 --> 00:00:19,500
-information, deciding what actions
-to take, and using available tools
+00:00:14,959 --> 00:00:19,645
+deciding what actions to take, and using available tools to complete tasks.
 
 5
-00:00:19,600 --> 00:00:21,800
-to complete tasks.
+00:00:20,645 --> 00:00:24,118
+An agent can understand a request, retrieve information,
 
 6
-00:00:28,200 --> 00:00:33,000
-An agent can understand a request,
-retrieve information, interact with
+00:00:24,118 --> 00:00:29,700
+interact with connected applications, and execute a workflow according to its permissions.
 
 7
-00:00:33,100 --> 00:00:37,900
-connected applications, and execute
-a workflow according to its permissions.
+00:00:30,700 --> 00:00:34,108
+From customer support to sales operations and reporting,
 
 8
-00:00:48,200 --> 00:00:53,200
-From customer support to sales
-operations and reporting,
+00:00:34,108 --> 00:00:38,855
+AI agents can help businesses reduce repetitive work and improve productivity.
 
 9
-00:00:53,300 --> 00:00:58,800
-AI agents can help businesses reduce
-repetitive work and improve productivity.
+00:00:39,955 --> 00:00:44,179
+But intelligent automation also requires oversight, security,
 
 10
-00:01:08,200 --> 00:01:13,300
-But intelligent automation also
-requires oversight, security,
+00:00:44,179 --> 00:00:47,780
+and reliable human approval for important decisions.
 
 11
-00:01:13,400 --> 00:01:17,800
-and reliable human approval
-for important decisions.
-
-12
-00:01:20,200 --> 00:01:24,500
+00:00:48,980 --> 00:00:50,840
 The future of work is evolving.
 
-13
-00:01:24,600 --> 00:01:29,500
-And understanding AI today means
-being ready for tomorrow.
+12
+00:00:50,840 --> 00:00:54,320
+And understanding AI today means being ready for tomorrow.

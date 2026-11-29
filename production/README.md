@@ -1,15 +1,18 @@
 # TECH INSIDE — "AI Agents Explained" Production Package
 
-Everything needed to produce and distribute the 90-second explainer, as laid out in the master
-prompt. Note on scope: this package contains the full creative/production deliverables (script,
-timing, captions, social cutdowns, thumbnail). It does not include rendered video, synthesized
-voiceover audio, or an original music track — those require a video/animation pipeline, a TTS/voice
-actor, and a composer, none of which run inside this environment.
+A fully rendered 16:9 video plus the complete supporting production package.
 
-- `script/master-script.md` — full shot-by-shot script: VO, on-screen text, visual direction, sound design, for the 16:9 master and reference for the 9:16 cutdowns.
-- `captions/ai-agents-explained.srt` — timed subtitles for the main 90s video.
-- `social/instagram-reel-30s.md` — 30s vertical cutdown script.
-- `social/youtube-short-45s.md` — 45s vertical cutdown script.
-- `social/linkedin-video-30s.md` — 30s LinkedIn cutdown script.
-- `social/instagram-carousel.md` — 6-slide carousel copy.
+- `video/final/tech-inside-ai-agents-explained.mp4` — the rendered master video (1920x1080, 30fps, H.264/AAC, ~56s). Motion graphics, synthesized narration, and an original ambient/electronic music bed, all generated programmatically (headless-browser animation + ffmpeg).
+- `video/render.html` — the animation source (single-file HTML/CSS/JS, deterministic `renderAtTime(t)` driver) used to produce every frame.
+- `video/build.sh` — end-to-end rebuild script: synthesizes the voiceover (flite TTS, female voice), synthesizes the music bed, ducks music under narration, renders frames, and encodes the final MP4.
+- `script/master-script.md` — full shot-by-shot script: VO, on-screen text, visual direction, sound design.
+- `captions/ai-agents-explained.srt` — subtitles timed to the actual rendered audio.
+- `social/instagram-reel-30s.md`, `social/youtube-short-45s.md`, `social/linkedin-video-30s.md`, `social/instagram-carousel.md` — social cutdown scripts/copy.
 - `thumbnail/thumbnail.html` + `thumbnail/youtube-thumbnail.png` — rendered YouTube thumbnail (2560x1440, 16:9).
+
+## Known limitations (honest scope notes)
+
+- **Voiceover**: synthesized with the offline `flite` TTS engine (female voice "slt"). It is real, intelligible speech, but clearly synthetic — not a professional voice-actor take. For broadcast-quality narration, swap in a premium TTS provider (e.g. ElevenLabs/OpenAI TTS) and re-run `build.sh` with that audio.
+- **Music**: a simple original ambient pad + subtle pulse, synthesized from sine waves — functional and royalty-free, but not a produced composer score.
+- **Runtime**: the brief specified 90 seconds; because the TTS narrator reads faster than a human voice actor's documentary pacing, the natural result is ~56 seconds. Padding was added between scenes for breathing room rather than artificially stretching speech or inserting dead air.
+- **Vertical (9:16) cutdowns**: not yet produced. The current scene layouts are composed for 16:9 and a naive center-crop clips text (verified and rejected). A proper vertical cut needs scene-specific reframing in `render.html`, which can be built next if wanted.

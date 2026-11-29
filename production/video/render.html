@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:#000; }
+  body { font-family:'Inter', Arial, sans-serif; }
+
+  #stage { position:relative; width:1920px; height:1080px; background:
+    radial-gradient(circle at 25% 30%, #0f2b4a 0%, #050b16 60%, #020409 100%); }
+
+  .grid { position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(60,180,255,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(60,180,255,0.07) 1px, transparent 1px);
+    background-size:64px 64px; }
+
+  .scene { position:absolute; inset:0; }
+
+  /* ---- shared UI atoms ---- */
+  .kicker { color:#35c7ff; font-weight:700; font-size:34px; letter-spacing:8px; text-transform:uppercase; }
+  .big-headline { color:#fff; font-weight:900; font-size:96px; letter-spacing:-1px; text-shadow:0 4px 30px rgba(0,0,0,.6); }
+  .accent { color:#35c7ff; }
+  .node { position:absolute; border-radius:50%; background:#35c7ff; box-shadow:0 0 30px 8px rgba(53,199,255,.85); }
+  .edge { position:absolute; height:2px; background:linear-gradient(90deg, rgba(53,199,255,0), rgba(53,199,255,.65), rgba(53,199,255,0)); transform-origin:0 0; }
+
+  .card { background:rgba(15,43,74,0.55); border:1px solid rgba(53,199,255,0.35); border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35); }
+
+  .label { color:#cfeeff; font-weight:600; font-size:28px; }
+  .step-num { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:30px; color:#04101f; background:#1e3a5f; }
+  .step-num.active { background:#35c7ff; box-shadow:0 0 26px 6px rgba(53,199,255,.7); }
+
+  .lower-third { position:absolute; left:120px; bottom:300px; display:flex; align-items:center; gap:18px; }
+  .lower-third .bar { width:8px; height:48px; background:#35c7ff; border-radius:4px; }
+  .lower-third .txt { color:#fff; font-weight:700; font-size:40px; letter-spacing:3px; }
+
+  .brand { display:flex; align-items:center; gap:18px; }
+  .brand-mark { width:72px; height:72px; border-radius:18px; background:linear-gradient(135deg,#35c7ff,#1f6fd6);
+    display:flex; align-items:center; justify-content:center; font-weight:900; color:#04101f; font-size:36px; }
+  .brand-name { color:#fff; font-weight:700; font-size:40px; letter-spacing:4px; }
+
+  /* ---- captions ---- */
+  #captions { position:absolute; left:0; right:0; bottom:70px; display:flex; justify-content:center; padding:0 160px; }
+  #captions .box { background:rgba(2,6,16,0.72); border-radius:12px; padding:18px 36px; max-width:1500px; }
+  #captions .line { color:#fff; font-weight:600; font-size:38px; text-align:center; line-height:1.3; }
+
+  /* ---- scene 1: hook ---- */
+  .app-card { position:absolute; width:240px; height:150px; border-radius:16px; background:rgba(20,40,70,0.9);
+    border:1px solid rgba(53,199,255,0.3); display:flex; flex-direction:column; justify-content:space-between; padding:18px; }
+  .app-card .dot { position:absolute; top:-10px; right:-10px; width:28px; height:28px; border-radius:50%;
+    background:#ff5566; box-shadow:0 0 16px rgba(255,85,102,.8); display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px; font-weight:800; }
+  .app-card .icon { font-size:40px; }
+  .app-card .name { color:#bcdcf5; font-weight:700; font-size:22px; }
+
+  /* ---- scene 2: definition diagram ---- */
+  .flow-node { position:absolute; width:260px; height:170px; border-radius:16px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px; }
+  .flow-node .ic { font-size:52px; }
+  .flow-node .tx { color:#fff; font-weight:800; font-size:26px; letter-spacing:1px; text-align:center; }
+
+  /* ---- scene 3: steps ---- */
+  .step-row { position:absolute; left:220px; width:1480px; height:112px; display:flex; align-items:center; gap:36px;
+    border-radius:16px; padding:0 36px; }
+  .step-row .tx { color:#eaf6ff; font-weight:700; font-size:34px; }
+
+  /* ---- scene 4: use cases ---- */
+  .usecase-chip { position:absolute; width:300px; height:220px; border-radius:18px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:16px; }
+  .usecase-chip .ic { font-size:62px; }
+  .usecase-chip .tx { color:#eaf6ff; font-weight:700; font-size:26px; text-align:center; padding:0 16px; }
+
+  /* ---- scene 5: approval ---- */
+  .rec-card { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:980px; padding:50px; }
+  .rec-card .hdr { color:#9fe6ff; font-weight:700; font-size:26px; letter-spacing:3px; margin-bottom:18px; }
+  .rec-card .body { color:#eaf6ff; font-weight:500; font-size:30px; line-height:1.5; margin-bottom:34px; }
+  .approve-btn { display:inline-flex; align-items:center; gap:14px; padding:18px 42px; border-radius:12px;
+    background:#1e3a5f; border:2px solid rgba(53,199,255,.5); color:#fff; font-weight:800; font-size:28px; }
+  .approve-btn.done { background:#1fae6e; border-color:#1fae6e; box-shadow:0 0 30px rgba(31,174,110,.6); }
+  .cursor-dot { position:absolute; width:26px; height:26px; border-radius:50%; background:#fff;
+    box-shadow:0 0 18px rgba(255,255,255,.8); }
+
+  /* ---- scene 6: outro ---- */
+  #outro-brand { position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); text-align:center; }
+  #outro-tag { color:#9fe6ff; font-weight:700; font-size:30px; letter-spacing:5px; margin-top:26px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grid"></div>
+  <div id="scenes"></div>
+  <div id="captions"><div class="box"><div class="line" id="cap-line"></div></div></div>
+</div>
+
+<script>
+const TIMELINE = {"totalDuration": 56.12, "scenes": [{"index": 1, "start": 0.0, "voStart": 0.5, "voEnd": 8.51, "end": 9.31, "duration": 9.31, "text": "What if your business could do more than simply respond to instructions? What if AI could actually plan, coordinate, and complete tasks?", "captions": [{"start": 0.5, "end": 4.772, "text": "What if your business could do more than simply respond to instructions?"}, {"start": 4.772, "end": 8.51, "text": "What if AI could actually plan, coordinate, and complete tasks?"}]}, {"index": 2, "start": 9.31, "voStart": 9.71, "voEnd": 19.645, "end": 20.245, "duration": 10.935, "text": "AI agents are systems designed to pursue specific goals by interpreting information, deciding what actions to take, and using available tools to complete tasks.", "captions": [{"start": 9.71, "end": 14.959, "text": "AI agents are systems designed to pursue specific goals by interpreting information,"}, {"start": 14.959, "end": 19.645, "text": "deciding what actions to take, and using available tools to complete tasks."}]}, {"index": 3, "start": 20.245, "voStart": 20.645, "voEnd": 29.7, "end": 30.3, "duration": 10.055, "text": "An agent can understand a request, retrieve information, interact with connected applications, and execute a workflow according to its permissions.", "captions": [{"start": 20.645, "end": 24.118, "text": "An agent can understand a request, retrieve information,"}, {"start": 24.118, "end": 29.7, "text": "interact with connected applications, and execute a workflow according to its permissions."}]}, {"index": 4, "start": 30.3, "voStart": 30.7, "voEnd": 38.855, "end": 39.455, "duration": 9.155, "text": "From customer support to sales operations and reporting, AI agents can help businesses reduce repetitive work and improve productivity.", "captions": [{"start": 30.7, "end": 34.108, "text": "From customer support to sales operations and reporting,"}, {"start": 34.108, "end": 38.855, "text": "AI agents can help businesses reduce repetitive work and improve productivity."}]}, {"index": 5, "start": 39.455, "voStart": 39.955, "voEnd": 47.78, "end": 48.48, "duration": 9.025, "text": "But intelligent automation also requires oversight, security, and reliable human approval for important decisions.", "captions": [{"start": 39.955, "end": 44.179, "text": "But intelligent automation also requires oversight, security,"}, {"start": 44.179, "end": 47.78, "text": "and reliable human approval for important decisions."}]}, {"index": 6, "start": 48.48, "voStart": 48.98, "voEnd": 54.32, "end": 56.12, "duration": 7.64, "text": "The future of work is evolving. And understanding AI today means being ready for tomorrow.", "captions": [{"start": 48.98, "end": 50.84, "text": "The future of work is evolving."}, {"start": 50.84, "end": 54.32, "text": "And understanding AI today means being ready for tomorrow."}]}]};
+
+const scenesEl = document.getElementById('scenes');
+const sceneEls = [];
+for (const s of TIMELINE.scenes) {
+  const el = document.createElement('div');
+  el.className = 'scene';
+  el.id = 'scene-' + s.index;
+  el.style.opacity = 0;
+  scenesEl.appendChild(el);
+  sceneEls.push(el);
+}
+
+function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+function easeOutCubic(x){ return 1 - Math.pow(1 - x, 3); }
+function lerp(a,b,t){ return a + (b-a)*t; }
+
+const NODE_POS = [
+  {x:0.78,y:0.17},{x:0.90,y:0.33},{x:0.83,y:0.52},{x:0.95,y:0.66},{x:0.70,y:0.74},
+  {x:0.60,y:0.40},{x:0.86,y:0.80}
+];
+const NODE_EDGES = [[0,1],[1,2],[2,3],[0,2],[1,3],[4,2],[4,3],[5,0],[5,2]];
+
+function buildNodeNetwork(container, revealT) {
+  // revealT in [0,1]: fraction of nodes/edges revealed
+  const W=1920,H=1080;
+  NODE_EDGES.forEach((e,i)=>{
+    const prog = clamp01((revealT*NODE_EDGES.length - i));
+    if (prog<=0) return;
+    const [ai,bi]=e;
+    const a=NODE_POS[ai], b=NODE_POS[bi];
+    const x1=a.x*W, y1=a.y*H, x2=b.x*W, y2=b.y*H;
+    const len = Math.hypot(x2-x1,y2-y1)*prog;
+    const ang = Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+    const d = document.createElement('div');
+    d.className='edge';
+    d.style.left=x1+'px'; d.style.top=y1+'px'; d.style.width=len+'px';
+    d.style.transform=`rotate(${ang}deg)`;
+    d.style.opacity = 0.9;
+    container.appendChild(d);
+  });
+  NODE_POS.forEach((p,i)=>{
+    const prog = clamp01((revealT*NODE_POS.length - i*0.8));
+    if (prog<=0) return;
+    const size = lerp(10,22,Math.min(1,prog));
+    const d=document.createElement('div');
+    d.className='node';
+    d.style.width=size+'px'; d.style.height=size+'px';
+    d.style.left=(p.x*W - size/2)+'px'; d.style.top=(p.y*H - size/2)+'px';
+    d.style.opacity = Math.min(1,prog*1.5);
+    container.appendChild(d);
+  });
+}
+
+/* ---------------- Scene 1: Hook ---------------- */
+function renderScene1(el, lt, s){
+  el.innerHTML='';
+  const chaosEnd = 3.6, transDur = 0.7;
+  const chaosOpacity = 1 - clamp01((lt-chaosEnd)/transDur);
+  const netOpacity = clamp01((lt-chaosEnd)/transDur);
+
+  if (chaosOpacity>0){
+    const wrap=document.createElement('div');
+    wrap.style.position='absolute'; wrap.style.inset='0'; wrap.style.opacity=chaosOpacity;
+    const apps=[
+      {name:'INBOX', icon:'✉️', x:560,y:300,badge:12},
+      {name:'SHEETS', icon:'📊', x:860,y:230,badge:3},
+      {name:'CHAT', icon:'💬', x:760,y:470,badge:8},
+      {name:'CALENDAR', icon:'📅', x:1040,y:410,badge:5},
+    ];
+    apps.forEach((a,i)=>{
+      const jx = Math.sin(lt*1.6+i*2.1)*8;
+      const jy = Math.cos(lt*1.4+i*1.7)*8;
+      const card=document.createElement('div');
+      card.className='app-card';
+      card.style.left=(a.x+jx)+'px'; card.style.top=(a.y+jy)+'px';
+      card.innerHTML = `<div class="icon">${a.icon}</div><div class="name">${a.name}</div>
+        <div class="dot">${a.badge}</div>`;
+      wrap.appendChild(card);
+    });
+    el.appendChild(wrap);
+  }
+
+  if (netOpacity>0){
+    const wrap=document.createElement('div');
+    wrap.style.position='absolute'; wrap.style.inset='0'; wrap.style.opacity=netOpacity;
+    const revealT = clamp01((lt-chaosEnd)/2.2);
+    buildNodeNetwork(wrap, revealT);
+    el.appendChild(wrap);
+
+    const textOpacity = clamp01((lt-(chaosEnd+1.6))/0.8);
+    const txt=document.createElement('div');
+    txt.style.position='absolute'; txt.style.left='120px'; txt.style.bottom='420px';
+    txt.style.opacity=textOpacity;
+    txt.style.transform=`translateY(${lerp(20,0,textOpacity)}px)`;
+    txt.innerHTML = `<div class="kicker">TECH INSIDE PRESENTS</div>
+      <div class="big-headline" style="margin-top:14px;">THE AGE OF<br><span class="accent">AI AGENTS</span></div>`;
+    el.appendChild(txt);
+  }
+}
+
+/* ---------------- Scene 2: Definition ---------------- */
+function renderScene2(el, lt, s){
+  el.innerHTML='';
+  const lt3 = document.createElement('div');
+  const ltOpacity = clamp01(lt/0.6) * (1-clamp01((lt-2.4)/0.6));
+  lt3.className='lower-third'; lt3.style.opacity = ltOpacity;
+  lt3.innerHTML = `<div class="bar"></div><div class="txt">WHAT IS AN AI AGENT?</div>`;
+  el.appendChild(lt3);
+
+  const steps = [
+    {ic:'📝', tx:'TASK', color:'#1e3a5f'},
+    {ic:'🧠', tx:'INTERPRET', color:'#1e3a5f'},
+    {ic:'🗺️', tx:'PLAN', color:'#1e3a5f'},
+    {ic:'⚡', tx:'ACT', color:'#1e3a5f'},
+  ];
+  const n=steps.length;
+  const spacing = 1620/n;
+  const startX = 150;
+  const y=480;
+
+  steps.forEach((st,i)=>{
+    const revealAt = (s.duration*0.12) + i*(s.duration*0.75/n);
+    const prog = clamp01((lt-revealAt)/0.6);
+    if (prog<=0) return;
+    const x = startX + i*spacing;
+    const node=document.createElement('div');
+    node.className='flow-node card';
+    node.style.left=x+'px'; node.style.top=y+'px';
+    node.style.opacity=prog;
+    node.style.transform = `scale(${lerp(0.85,1,prog)})`;
+    node.style.background = prog>0.99 ? 'rgba(53,199,255,0.18)' : 'rgba(15,43,74,0.55)';
+    node.innerHTML = `<div class="ic">${st.ic}</div><div class="tx">${st.tx}</div>`;
+    el.appendChild(node);
+
+    if (i<n-1){
+      const nextRevealAt = (s.duration*0.12) + (i+1)*(s.duration*0.75/n);
+      const edgeProg = clamp01((lt-revealAt-0.3)/(nextRevealAt-revealAt-0.3+0.001));
+      if (edgeProg>0){
+        const edge=document.createElement('div');
+        edge.className='edge';
+        edge.style.left=(x+260)+'px'; edge.style.top=(y+85)+'px';
+        edge.style.width=(spacing-260)*edgeProg+'px';
+        el.appendChild(edge);
+      }
+    }
+  });
+}
+
+/* ---------------- Scene 3: How they work (5 steps) ---------------- */
+function renderScene3(el, lt, s){
+  el.innerHTML='';
+  const title=document.createElement('div');
+  title.style.position='absolute'; title.style.left='220px'; title.style.top='150px';
+  title.style.opacity = clamp01(lt/0.6);
+  title.innerHTML = `<div class="kicker">HOW IT WORKS</div>`;
+  el.appendChild(title);
+
+  const steps = [
+    'User provides a task',
+    'AI model interprets the request',
+    'Agent retrieves relevant information',
+    'Agent uses connected tools and APIs',
+    'Agent checks results and reports back',
+  ];
+  const n=steps.length;
+  const rowH=140, top=260;
+  const perStep = s.duration*0.82/n;
+
+  steps.forEach((txt,i)=>{
+    const revealAt = s.duration*0.1 + i*perStep;
+    const prog = clamp01((lt-revealAt)/0.5);
+    if (prog<=0) return;
+    const isActive = lt < revealAt+perStep+0.2;
+    const row=document.createElement('div');
+    row.className='step-row';
+    row.style.top=(top+i*rowH)+'px';
+    row.style.opacity = prog;
+    row.style.transform = `translateX(${lerp(40,0,prog)}px)`;
+    row.style.background = isActive ? 'rgba(53,199,255,0.14)' : 'rgba(15,43,74,0.35)';
+    row.style.border = isActive ? '1px solid rgba(53,199,255,0.6)' : '1px solid rgba(53,199,255,0.15)';
+    row.innerHTML = `<div class="step-num ${isActive?'active':''}">${i+1}</div><div class="tx">${txt}</div>`;
+    el.appendChild(row);
+  });
+}
+
+/* ---------------- Scene 4: Business applications ---------------- */
+function renderScene4(el, lt, s){
+  el.innerHTML='';
+  const title=document.createElement('div');
+  title.style.position='absolute'; title.style.left='220px'; title.style.top='150px';
+  title.style.opacity = clamp01(lt/0.6);
+  title.innerHTML = `<div class="kicker">REAL BUSINESS APPLICATIONS</div>`;
+  el.appendChild(title);
+
+  const items = [
+    {ic:'🎧', tx:'Customer Support'},
+    {ic:'🎯', tx:'Lead Qualification'},
+    {ic:'📈', tx:'Report Generation'},
+    {ic:'🗓️', tx:'Meeting Preparation'},
+    {ic:'📁', tx:'Document Processing'},
+  ];
+  const n=items.length;
+  const chipW=300, gap=40;
+  const totalW = n*chipW + (n-1)*gap;
+  const startX = (1920-totalW)/2;
+  const y=430;
+  const perStep = s.duration*0.85/n;
+
+  items.forEach((it,i)=>{
+    const revealAt = s.duration*0.08 + i*perStep;
+    const prog = clamp01((lt-revealAt)/0.5);
+    if (prog<=0) return;
+    const chip=document.createElement('div');
+    chip.className='usecase-chip card';
+    chip.style.left=(startX+i*(chipW+gap))+'px';
+    chip.style.top=y+'px';
+    chip.style.opacity=prog;
+    chip.style.transform=`translateY(${lerp(24,0,prog)}px) scale(${lerp(0.9,1,prog)})`;
+    chip.style.background = 'rgba(15,43,74,0.55)';
+    chip.innerHTML = `<div class="ic">${it.ic}</div><div class="tx">${it.tx}</div>`;
+    el.appendChild(chip);
+  });
+}
+
+/* ---------------- Scene 5: Responsible automation ---------------- */
+function renderScene5(el, lt, s){
+  el.innerHTML='';
+  const card=document.createElement('div');
+  card.className='rec-card card';
+  const cardOpacity = clamp01(lt/0.6);
+  card.style.opacity = cardOpacity;
+  const approveAt = s.duration*0.72;
+  const approved = lt > approveAt;
+  card.innerHTML = `
+    <div class="hdr">AI RECOMMENDATION</div>
+    <div class="body">"Flag this invoice for manual review before processing — amount exceeds standard threshold."</div>
+    <div class="approve-btn ${approved?'done':''}">${approved? '✓ APPROVED' : 'APPROVE'}</div>
+  `;
+  el.appendChild(card);
+
+  // cursor moving toward the button
+  const curProg = clamp01((lt-1.2)/(approveAt-1.2));
+  if (curProg>0 && lt < approveAt+0.4){
+    const cur=document.createElement('div');
+    cur.className='cursor-dot';
+    const x = lerp(760, 1020, easeOutCubic(curProg));
+    const y = lerp(300, 702, easeOutCubic(curProg));
+    cur.style.left=x+'px'; cur.style.top=y+'px';
+    el.appendChild(cur);
+  }
+
+  const label=document.createElement('div');
+  label.style.position='absolute'; label.style.left='120px'; label.style.bottom='300px';
+  label.style.opacity = clamp01((lt-1.0)/0.8);
+  label.innerHTML = `<div class="lower-third"><div class="bar"></div><div class="txt">HUMAN IN THE LOOP</div></div>`;
+  el.appendChild(label);
+}
+
+/* ---------------- Scene 6: Outro ---------------- */
+function renderScene6(el, lt, s){
+  el.innerHTML='';
+  const netWrap=document.createElement('div');
+  netWrap.style.position='absolute'; netWrap.style.inset='0';
+  const netOpacity = 1 - clamp01((lt-2.2)/1.0);
+  netWrap.style.opacity = Math.max(0,netOpacity);
+  buildNodeNetwork(netWrap, clamp01(lt/1.4));
+  el.appendChild(netWrap);
+
+  const brandOpacity = clamp01((lt-1.6)/1.0);
+  const brand=document.createElement('div');
+  brand.id='outro-brand';
+  brand.style.opacity = brandOpacity;
+  brand.style.transform = `translate(-50%,-50%) scale(${lerp(0.85,1,brandOpacity)})`;
+  brand.innerHTML = `
+    <div class="brand" style="justify-content:center;">
+      <div class="brand-mark" style="width:110px;height:110px;font-size:52px;">TI</div>
+      <div class="brand-name" style="font-size:64px;">TECH INSIDE</div>
+    </div>
+    <div id="outro-tag" style="opacity:${clamp01((lt-2.6)/0.8)}">UNDERSTAND THE TECHNOLOGY. SHAPE THE FUTURE.</div>
+  `;
+  el.appendChild(brand);
+}
+
+const RENDERERS = {1:renderScene1,2:renderScene2,3:renderScene3,4:renderScene4,5:renderScene5,6:renderScene6};
+
+const capLineEl = document.getElementById('cap-line');
+const capBoxEl = document.querySelector('#captions .box');
+
+window.renderAtTime = function(t){
+  for (const s of TIMELINE.scenes){
+    const el = document.getElementById('scene-'+s.index);
+    const fade = 0.35;
+    let opacity = 0;
+    if (t>=s.start && t<=s.end){
+      opacity = Math.min(clamp01((t-s.start)/fade), clamp01((s.end-t)/fade));
+      opacity = Math.max(opacity, (t>=s.start+fade && t<=s.end-fade) ? 1 : opacity);
+      const lt = t - s.start;
+      RENDERERS[s.index](el, lt, s);
+    }
+    el.style.opacity = opacity;
+  }
+
+  let capText = '';
+  for (const s of TIMELINE.scenes){
+    for (const c of s.captions){
+      if (t>=c.start && t<=c.end){ capText = c.text; }
+    }
+  }
+  capBoxEl.parentElement.style.opacity = capText ? 1 : 0;
+  capLineEl.textContent = capText;
+};
+
+window.renderAtTime(0);
+</script>
+</body>
+</html>
